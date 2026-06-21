@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizArena - Professional AI-Powered Education Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        },
+                        accent: {
+                            gold: '#fbbf24',
+                            emerald: '#10b981',
+                            rose: '#f43f5e'
+                        }
+                    },
+                    boxShadow: {
+                        'glass-light': '0 8px 32px 0 rgba(139, 92, 246, 0.08)',
+                        'glass-dark': '0 8px 32px 0 rgba(0, 0, 0, 0.45)'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-effect {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 3s infinite ease-in-out;
+        }
+        .page-fade {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-certificate, #printable-certificate * {
+                visibility: visible;
+            }
+            #printable-certificate {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- OVERLAYS & NOTIFICATIONS -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full"></div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo Section -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-trophy text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-brand-500 to-indigo-600 bg-clip-text text-transparent dark:from-brand-100 dark:to-brand-400">QuizArena</span>
+                    <span class="block text-[10px] text-brand-500 font-bold tracking-widest uppercase flex items-center gap-1">
+                        AI PLATFORM <span id="premium-badge-global" class="hidden bg-amber-500 text-slate-950 text-[8px] px-1 rounded">PRO</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Global Navigation (Desktop) -->
+            <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
+                <button onclick="navigateTo('home')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900" data-page="home"><i class="fa-solid fa-house mr-1"></i> Home</button>
+                <button onclick="navigateTo('gk')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900" data-page="gk"><i class="fa-solid fa-earth-americas mr-1"></i> GK Zone</button>
+                <button onclick="navigateTo('sports')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900" data-page="sports"><i class="fa-solid fa-football mr-1"></i> Sports</button>
+                <button onclick="navigateTo('islamic')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900 text-emerald-600 dark:text-emerald-400" data-page="islamic"><i class="fa-solid fa-mosque mr-1"></i> Islamic</button>
+                <button onclick="navigateTo('exams')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900" data-page="exams"><i class="fa-solid fa-graduation-cap mr-1"></i> Exam Prep</button>
+                <button onclick="navigateTo('leaderboard')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900" data-page="leaderboard"><i class="fa-solid fa-chart-line mr-1"></i> Leaderboard</button>
+                <button onclick="navigateTo('dashboard')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900" data-page="dashboard"><i class="fa-solid fa-chart-pie mr-1"></i> Dashboard</button>
+            </nav>
+
+            <!-- Quick Action Utilities -->
+            <div class="flex items-center gap-3">
+                <button id="theme-toggle" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition-all shadow-sm">
+                    <i id="theme-toggle-dark-icon" class="fa-solid fa-moon hidden"></i>
+                    <i id="theme-toggle-light-icon" class="fa-solid fa-sun"></i>
+                </button>
+
+                <!-- Daily Challenge Streak -->
+                <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400">
+                    <i class="fa-solid fa-fire text-lg animate-bounce-subtle"></i>
+                    <span id="streak-badge-count" class="text-sm font-bold">1 Day</span>
+                </div>
+
+                <!-- Ad Preview Marker (Simulated monetization layout) -->
+                <button onclick="showPremiumModal()" class="hidden md:flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs hover:opacity-90 transition-all shadow-lg shadow-amber-500/10">
+                    <i class="fa-solid fa-crown"></i> Go Premium
+                </button>
+
+                <!-- User Profile Access Button -->
+                <div class="relative" id="profile-container">
+                    <button id="profile-btn" class="flex items-center gap-2 p-1 rounded-full border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition-all">
+                        <img id="nav-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop" alt="User Profile Picture" class="h-8 w-8 rounded-full object-cover">
+                    </button>
+                    <!-- User Droplist Menu -->
+                    <div id="user-menu" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden z-50">
+                        <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+                            <p class="font-bold text-sm" id="menu-user-name">Guest User</p>
+                            <p class="text-xs text-slate-400" id="menu-user-email">guest@quizarena.com</p>
+                        </div>
+                        <div class="p-1">
+                            <button onclick="navigateTo('dashboard')" class="w-full text-left px-4 py-2 text-sm rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="fa-solid fa-chart-pie w-5"></i> Dashboard</button>
+                            <button onclick="navigateTo('profile')" class="w-full text-left px-4 py-2 text-sm rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="fa-solid fa-user-gear w-5"></i> Edit Profile</button>
+                            <button onclick="navigateTo('admin')" class="w-full text-left px-4 py-2 text-sm rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 text-amber-500"><i class="fa-solid fa-user-shield w-5"></i> Admin Control Hub</button>
+                        </div>
+                        <div class="p-1 border-t border-slate-200 dark:border-slate-800">
+                            <button onclick="handleLogout()" class="w-full text-left px-4 py-2 text-sm rounded-lg hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-900/20 text-slate-600 dark:text-slate-300 flex items-center gap-2"><i class="fa-solid fa-right-from-bracket w-5"></i> Reset Data</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Google AdSense Ready Placement (Top Header) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3">
+        <div class="w-full h-20 bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center relative overflow-hidden">
+            <span class="absolute top-1 left-2 text-[9px] font-bold text-slate-400 tracking-wider uppercase">Sponsored Ad Placement</span>
+            <div class="text-xs text-slate-400 font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-rectangle-ad text-lg text-slate-500"></i> Place your Google AdSense code or premium affiliate banner here.
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN IMMERSIVE CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 mb-20 md:mb-8">
+
+        <!-- ==================== HOME PAGE SECTION ==================== -->
+        <section id="page-home" class="page-content space-y-8">
+            <!-- Modern Responsive Hero Banner -->
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-brand-600 to-indigo-800 text-white p-6 md:p-10 shadow-2xl flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-400/20 via-brand-900/10 to-transparent pointer-events-none"></div>
+                <div class="space-y-4 max-w-xl relative z-10">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-brand-100 uppercase tracking-widest"><i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> AI Powered Study</span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">Professional GK & Islamic Prep Platform</h1>
+                    <p class="text-indigo-100 text-sm sm:text-base">Experience live dynamic AI-driven quizzes, premium study materials, offline caching support, dynamic certificates, and UPSC mock evaluations.</p>
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <button onclick="launchQuickQuiz()" class="px-5 py-3 rounded-xl bg-white text-brand-700 hover:bg-brand-50 font-bold transition-all shadow-lg flex items-center gap-2"><i class="fa-solid fa-bolt text-amber-500"></i> Start Daily Challenge</button>
+                        <button onclick="navigateTo('exams')" class="px-5 py-3 rounded-xl bg-indigo-500/30 text-white hover:bg-indigo-500/50 font-semibold border border-white/20 transition-all flex items-center gap-2"><i class="fa-solid fa-graduation-cap"></i> UPSC mock Exam</button>
+                    </div>
+                </div>
+
+                <!-- ==================== FEATURE: AI QUIZ GENERATOR ==================== -->
+                <div class="w-full md:w-80 p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 text-white relative z-10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-300"><i class="fa-solid fa-robot"></i> AI Generator</span>
+                            <span class="text-[10px] bg-indigo-500 text-white px-2 py-0.5 rounded-full font-bold">GEMINI 3.5</span>
+                        </div>
+                        <h3 class="font-bold text-base mb-1">Instant Custom Quiz</h3>
+                        <p class="text-xs text-slate-200">Enter any educational topic, and Gemini AI will construct questions immediately!</p>
+                    </div>
+                    <div class="mt-4 space-y-2">
+                        <input type="text" id="ai-topic-input" placeholder="e.g. Science, Space history, Quranic facts" class="w-full px-3 py-2 rounded-lg bg-white/15 border border-white/20 focus:outline-none text-white text-xs placeholder-slate-300">
+                        <button onclick="generateAIQuiz()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition-all flex items-center justify-center gap-2 shadow-lg">
+                            <i class="fa-solid fa-circle-play"></i> Generate with AI
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ad Placement / Banner -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Left: Quick Personalized Recommendations Widget -->
+                <div class="md:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100 flex items-center gap-2"><i class="fa-solid fa-star text-amber-500"></i> Personalized Study Suggestions</h3>
+                        <p class="text-xs text-slate-400 mt-1">Based on your dynamic testing data, we recommend focusing on these subjects next:</p>
+                    </div>
+                    <div id="ai-recommendations-list" class="grid sm:grid-cols-2 gap-3 mt-3">
+                        <!-- Loaded dynamically based on history stats -->
+                    </div>
+                </div>
+
+                <!-- Right: Premium Plan Monetization Card -->
+                <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-950 to-slate-950 text-white border border-slate-800 flex flex-col justify-between shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-12 -top-12 h-24 w-24 rounded-full bg-indigo-500/10 blur-xl"></div>
+                    <div class="space-y-3 relative z-10">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] bg-amber-500/20 text-amber-400 border border-amber-500/30 font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Premium Plan</span>
+                            <i class="fa-solid fa-crown text-amber-400"></i>
+                        </div>
+                        <h4 class="font-bold text-base leading-snug">Get QuizArena Pro Access</h4>
+                        <ul class="text-[11px] text-slate-300 space-y-1">
+                            <li><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Unlimited AI-Generated Quizzes</li>
+                            <li><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Special UPSC Mains Mock papers</li>
+                            <li><i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Ad-free experience and certificates</li>
+                        </ul>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/80 mt-4">
+                        <button onclick="showPremiumModal()" class="w-full py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 transition-all">Unlock Premium • $4.99/mo</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Training Hubs Grid -->
+            <div class="space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <h2 class="text-2xl font-bold tracking-tight">Main Study Arenas</h2>
+                    <span class="text-xs text-slate-400 font-semibold uppercase">Choose Field</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- General Knowledge -->
+                    <div onclick="navigateTo('gk')" class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500/50 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 opacity-5 text-8xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-earth-americas"></i></div>
+                        <div class="space-y-3">
+                            <div class="h-10 w-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-lg"><i class="fa-solid fa-earth-americas"></i></div>
+                            <h3 class="font-bold text-base group-hover:text-brand-500 transition-colors">General Knowledge</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">Daily mock challenges across World History, Geography, and global civics.</p>
+                        </div>
+                        <span class="text-[11px] font-bold text-brand-500 mt-4 block">Enter Study Area <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+
+                    <!-- Sports Zone -->
+                    <div onclick="navigateTo('sports')" class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 opacity-5 text-8xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-football"></i></div>
+                        <div class="space-y-3">
+                            <div class="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-lg"><i class="fa-solid fa-football"></i></div>
+                            <h3 class="font-bold text-base group-hover:text-emerald-500 transition-colors">Sports & Athletics</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">High-energy quizzes covering Football classics, Cricket statistics, and the Olympics.</p>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-500 mt-4 block">Enter Sports Area <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+
+                    <!-- ==================== FEATURE: ISLAMIC LEARNING SECTION ==================== -->
+                    <div onclick="navigateTo('islamic')" class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 opacity-5 text-8xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-mosque"></i></div>
+                        <div class="space-y-3">
+                            <div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-mosque"></i></div>
+                            <h3 class="font-bold text-base group-hover:text-emerald-600 transition-colors">Islamic Learning</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">Comprehensive study logs concerning Quranic sciences, Islamic history, and jurisprudence.</p>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-4 block">Explore Studies <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+
+                    <!-- PSC / UPSC mock Exam Prep -->
+                    <div onclick="navigateTo('exams')" class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 opacity-5 text-8xl group-hover:scale-110 transition-transform"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <div class="space-y-3">
+                            <div class="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-lg"><i class="fa-solid fa-graduation-cap"></i></div>
+                            <h3 class="font-bold text-base group-hover:text-amber-500 transition-colors">PSC / UPSC Mock Prep</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">UPSC syllabus mock series with high-complexity questions and explanations.</p>
+                        </div>
+                        <span class="text-[11px] font-bold text-amber-500 mt-4 block">Start Mock Exam <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Affiliate Products & Ad Space Placement (Monetization Layout) -->
+            <div class="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-4">
+                <span class="text-[9px] font-bold text-slate-400 tracking-wider uppercase">Affiliate Bookstore Selection</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4 items-center">
+                        <div class="p-3 rounded-lg bg-indigo-500/10 text-indigo-500 text-lg flex-shrink-0"><i class="fa-solid fa-book"></i></div>
+                        <div class="space-y-0.5">
+                            <h4 class="font-bold text-xs">UPSC General Studies Mock Guide</h4>
+                            <p class="text-[10px] text-slate-400">Essential reference workbook.</p>
+                            <a href="#" target="_blank" class="text-[10px] text-brand-500 hover:underline inline-block font-semibold">Buy on Amazon <i class="fa-solid fa-chevron-right text-[8px]"></i></a>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4 items-center">
+                        <div class="p-3 rounded-lg bg-emerald-500/10 text-emerald-500 text-lg flex-shrink-0"><i class="fa-solid fa-brain"></i></div>
+                        <div class="space-y-0.5">
+                            <h4 class="font-bold text-xs">A-Z Sports History Almanac</h4>
+                            <p class="text-[10px] text-slate-400">Uncover historical match data.</p>
+                            <a href="#" target="_blank" class="text-[10px] text-brand-500 hover:underline inline-block font-semibold">Pre-order now <i class="fa-solid fa-chevron-right text-[8px]"></i></a>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4 items-center">
+                        <div class="p-3 rounded-lg bg-amber-500/10 text-amber-500 text-lg flex-shrink-0"><i class="fa-solid fa-wallet"></i></div>
+                        <div class="space-y-0.5">
+                            <h4 class="font-bold text-xs">Pro Membership Deal (70% Off)</h4>
+                            <p class="text-[10px] text-slate-400">Unlock dynamic PDF exports.</p>
+                            <button onclick="showPremiumModal()" class="text-[10px] text-brand-500 hover:underline font-semibold text-left">Upgrade today <i class="fa-solid fa-chevron-right text-[8px]"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== GENERAL KNOWLEDGE ZONE ==================== -->
+        <section id="page-gk" class="page-content space-y-6 hidden">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">GK Core Training Zone</h1>
+                <p class="text-xs text-slate-400 mt-1">Acquire deep knowledge and analytics using our comprehensive GK tests.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6" id="gk-quizzes-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== SPORTS ZONE SECTION ==================== -->
+        <section id="page-sports" class="page-content space-y-6 hidden">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Sports Legends & Records</h1>
+                <p class="text-xs text-slate-400 mt-1">Play soccer, cricket, and Olympic-focused tests with real-time timers.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6" id="sports-quizzes-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== ISLAMIC STUDIES SECTION ==================== -->
+        <section id="page-islamic" class="page-content space-y-6 hidden">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">Islamic History & Ethics</h1>
+                <p class="text-xs text-slate-400 mt-1">A specialized study desk regarding Islamic civilizations, prophetic history, and theology.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6" id="islamic-quizzes-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== CURRENT AFFAIRS SECTION ==================== -->
+        <section id="page-affairs" class="page-content space-y-6 hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight">Current Affairs Hub</h1>
+                    <p class="text-xs text-slate-400 mt-1">Stay updated with general and exam-oriented current affairs briefs.</p>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="affairs-search-query" placeholder="Search news briefs..." class="px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none">
+                    <button onclick="performAffairsSearch()" class="px-4 py-2 bg-brand-500 text-white rounded-xl text-xs font-semibold">Search</button>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6" id="affairs-articles-grid">
+                <!-- Loaded dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== EXAMS PREPARATION SECTION ==================== -->
+        <section id="page-exams" class="page-content space-y-8 hidden">
+            <div class="p-6 rounded-3xl bg-gradient-to-r from-brand-900 to-indigo-950 text-white space-y-3">
+                <span class="bg-amber-500 text-slate-950 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full inline-block">Civil Services Desk</span>
+                <h1 class="text-3xl font-extrabold tracking-tight">PSC & UPSC Civil Services Exam Zone</h1>
+                <p class="text-sm text-slate-300">Prepare with high-complexity Mock Test Papers, comprehensive syllabus-specific questionnaires, and review modules.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Quizzes Column -->
+                <div class="lg:col-span-2 space-y-4">
+                    <h2 class="text-lg font-bold border-b border-slate-200 dark:border-slate-800 pb-2"><i class="fa-solid fa-graduation-cap text-indigo-500"></i> Open Practice Examinations</h2>
+                    <div class="grid sm:grid-cols-2 gap-4" id="exams-quizzes-grid">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Study Materials Desk / Notes Upload Center -->
+                <div class="space-y-6">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+                        <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
+                            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400">UPSC Revision Desk</h3>
+                            <button onclick="openNoteModal()" class="text-xs text-brand-500 hover:underline font-bold">+ New Note</button>
+                        </div>
+                        <div id="notes-desktop-list" class="space-y-3 max-h-56 overflow-y-auto no-scrollbar">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- PDF Study Library Placements -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2">PDF Document Vault</h3>
+                        <div id="pdf-library-list" class="space-y-2">
+                            <!-- Populated with downloadable notes -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== LEADERBOARD SECTION ==================== -->
+        <section id="page-leaderboard" class="page-content space-y-6 hidden">
+            <div class="text-center space-y-2">
+                <h1 class="text-3xl font-extrabold tracking-tight">Leaderboard Standings</h1>
+                <p class="text-xs text-slate-400">Check live rankings and competitive milestones reached globally.</p>
+            </div>
+            <div class="flex justify-center gap-2">
+                <button onclick="switchLeaderboard('daily')" id="lead-tab-daily" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow">Daily</button>
+                <button onclick="switchLeaderboard('weekly')" id="lead-tab-weekly" class="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400">Weekly</button>
+                <button onclick="switchLeaderboard('monthly')" id="lead-tab-monthly" class="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400">Monthly</button>
+            </div>
+            <!-- Podium visuals -->
+            <div class="grid grid-cols-3 max-w-lg mx-auto gap-3 items-end pt-6" id="leaderboard-podium">
+                <!-- Loaded dynamically -->
+            </div>
+            <!-- Standings Table -->
+            <div class="max-w-2xl mx-auto rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-sm">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 dark:bg-slate-950 text-xs font-bold text-slate-400 border-b border-slate-200 dark:border-slate-800 uppercase">
+                        <tr>
+                            <th class="p-3 text-center">Rank</th>
+                            <th class="p-3">Candidate</th>
+                            <th class="p-3 text-center">XP Points</th>
+                            <th class="p-3 text-center">Accuracy</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-rows" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== DASHBOARD / ANALYTICS SECTION ==================== -->
+        <section id="page-dashboard" class="page-content space-y-6 hidden">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Your Analytics Dashboard</h1>
+                <p class="text-xs text-slate-400 mt-1">Evaluate historical performance metrics, error rates, and dynamic certificates.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Left metrics and dynamic certificates -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+                        <h3 class="font-bold text-sm">Key Evaluation Statistics</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                                <span class="text-xs text-slate-400">Quizzes Answered</span>
+                                <span class="font-bold text-sm" id="dashboard-attempts-count">0</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                                <span class="text-xs text-slate-400">Total XP Acquired</span>
+                                <span class="font-bold text-sm text-brand-500" id="dashboard-xp-count">0 XP</span>
+                            </div>
+                            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                                <span class="text-xs text-slate-400">Average Testing Accuracy</span>
+                                <span class="font-bold text-sm text-emerald-500">86%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Achievement Certifications -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+                        <h3 class="font-bold text-sm">Earned Certifications</h3>
+                        <div id="dynamic-certificate-desk" class="space-y-3">
+                            <!-- Populated with unlocked certificates -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right performance graphs -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-sm">Study Performance Graph (Past Week)</h3>
+                        <div class="relative h-64 w-full">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Testing Logs -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-sm">Practice History Records</h3>
+                        <div id="history-dashboard-logs" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== USER PROFILE SECTION ==================== -->
+        <section id="page-profile" class="page-content space-y-6 hidden">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Your Account Credentials</h1>
+                <p class="text-xs text-slate-400 mt-1">Configure avatar URL, name, target subjects, and upgrade configurations.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <form id="profile-update-form" class="space-y-4">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">User Name</label>
+                                <input type="text" id="profile-name-input" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Email Address</label>
+                                <input type="email" id="profile-email-input" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Target Curriculum</label>
+                                <select id="profile-target-select" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-400 focus:outline-none">
+                                    <option value="UPSC Civil Services">UPSC Civil Services</option>
+                                    <option value="Islamic Theology Focus">Islamic Theology Focus</option>
+                                    <option value="GK & Sports Generalist">GK & Sports Generalist</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Profile Photo URL</label>
+                                <input type="text" id="profile-avatar-input" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-xl shadow-md">Save Changes</button>
+                    </form>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-4">
+                    <img id="profile-avatar-display" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop" class="h-20 w-20 rounded-full mx-auto object-cover border-4 border-brand-500/20">
+                    <div>
+                        <h4 class="font-bold text-base" id="profile-name-display">Guest</h4>
+                        <span id="premium-tier-badge" class="inline-block mt-1 px-3 py-1 bg-amber-500/10 text-amber-500 border border-amber-500/20 text-[10px] font-bold uppercase rounded-full">Free Tier Plan</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ADMIN CONTROL HUB SECTION ==================== -->
+        <section id="page-admin" class="page-content space-y-6 hidden">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-3 flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight">Professional Admin Dashboard</h1>
+                    <p class="text-xs text-slate-400 mt-1">Manage users, questions database, current affairs, and PDF uploads.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportDataReport()" class="px-4 py-2 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-lg"><i class="fa-solid fa-download"></i> Export Data</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats Summary grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Total Questions</p>
+                    <p class="text-lg font-bold" id="admin-total-questions">0</p>
+                </div>
+                <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Total Quizzes</p>
+                    <p class="text-lg font-bold" id="admin-total-quizzes">0</p>
+                </div>
+                <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Total Attempts</p>
+                    <p class="text-lg font-bold" id="admin-total-attempts">0</p>
+                </div>
+                <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Pro Members</p>
+                    <p class="text-lg font-bold text-amber-500">Active</p>
+                </div>
+            </div>
+
+            <!-- Management split area -->
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Main tools -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Add Custom Question Form -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="font-bold text-sm">Add Custom Question</h3>
+                        <form id="admin-add-question-form" class="space-y-3">
+                            <div class="grid sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 font-bold mb-1">Category</label>
+                                    <select id="adm-q-category" class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                        <option value="gk">GK Zone</option>
+                                        <option value="sports">Sports Zone</option>
+                                        <option value="islamic">Islamic Studies</option>
+                                        <option value="exams">PSC/UPSC Prep</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 font-bold mb-1">Topic Name</label>
+                                    <input type="text" id="adm-q-topic" placeholder="e.g. World Wars" class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 font-bold mb-1">Difficulty</label>
+                                    <select id="adm-q-difficulty" class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                        <option value="easy">Easy</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="hard">Hard</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-bold mb-1">Question Description</label>
+                                <textarea id="adm-q-text" rows="2" placeholder="Write question details here..." class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <input type="text" id="adm-q-opta" placeholder="Option A (Correct answer)" class="p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                <input type="text" id="adm-q-optb" placeholder="Option B" class="p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                <input type="text" id="adm-q-optc" placeholder="Option C" class="p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                <input type="text" id="adm-q-optd" placeholder="Option D" class="p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-bold mb-1">AI Explanatory Notes</label>
+                                <input type="text" id="adm-q-explanation" placeholder="Provide reasonings or facts supporting correct answer choice..." class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            </div>
+                            <button type="submit" class="px-5 py-2 bg-brand-500 text-white rounded text-xs font-bold">Publish Question</button>
+                        </form>
+                    </div>
+
+                    <!-- DB List & Filter Management -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                        <h3 class="font-bold text-sm">Review Questions Database</h3>
+                        <div class="flex gap-2">
+                            <input type="text" id="search-db-query" placeholder="Filter questions by keywords..." class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <button onclick="filterQuestionsDB()" class="px-4 py-2 bg-slate-100 dark:bg-slate-950 text-xs font-semibold rounded">Filter</button>
+                        </div>
+                        <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto no-scrollbar" id="admin-questions-database-list">
+                            <!-- Populated with dynamic DB lists -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Side Controls -->
+                <div class="space-y-6">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2">Publish PDF Material</h3>
+                        <form id="admin-pdf-form" class="space-y-3">
+                            <input type="text" id="adm-pdf-title" placeholder="Document Title" class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <input type="text" id="adm-pdf-url" placeholder="Resource link (URL or PDF base)" class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <button type="submit" class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded">Upload Resource</button>
+                        </form>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-2">Publish Current Affairs News</h3>
+                        <form id="admin-news-form" class="space-y-3">
+                            <input type="text" id="adm-news-title" placeholder="News Headline" class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                            <textarea id="adm-news-desc" rows="3" placeholder="Brief details regarding news topic..." class="w-full p-2 text-xs rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></textarea>
+                            <button type="submit" class="w-full py-2 bg-indigo-500 text-white text-xs font-bold rounded">Publish News Brief</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Mobile PWA Bottom Navigation Bar -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white/90 dark:bg-slate-950/90 border-t border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md py-2 px-6 flex justify-around items-center">
+        <button onclick="navigateTo('home')" class="flex flex-col items-center gap-1 text-[10px] text-slate-400 focus:text-brand-500">
+            <i class="fa-solid fa-house text-lg"></i> Home
+        </button>
+        <button onclick="navigateTo('gk')" class="flex flex-col items-center gap-1 text-[10px] text-slate-400 focus:text-brand-500">
+            <i class="fa-solid fa-earth-americas text-lg"></i> GK
+        </button>
+        <button onclick="navigateTo('sports')" class="flex flex-col items-center gap-1 text-[10px] text-slate-400 focus:text-brand-500">
+            <i class="fa-solid fa-football text-lg"></i> Sports
+        </button>
+        <button onclick="navigateTo('exams')" class="flex flex-col items-center gap-1 text-[10px] text-slate-400 focus:text-brand-500">
+            <i class="fa-solid fa-graduation-cap text-lg"></i> Prep
+        </button>
+        <button onclick="navigateTo('dashboard')" class="flex flex-col items-center gap-1 text-[10px] text-slate-400 focus:text-brand-500">
+            <i class="fa-solid fa-chart-pie text-lg"></i> Stats
+        </button>
+    </div>
+
+    <!-- ACTIVE GAMEPLAY HUD SCREEN MODAL -->
+    <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex justify-center items-center p-4">
+        <div class="w-full max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 text-white overflow-hidden shadow-2xl relative flex flex-col justify-between" style="min-height: 520px;">
+            
+            <div class="p-5 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
+                <div>
+                    <h3 id="active-quiz-title" class="font-bold text-base text-brand-400">Loading topic...</h3>
+                    <p id="active-quiz-category" class="text-[10px] text-slate-400 tracking-wider uppercase">Loading category...</p>
+                </div>
+                
+                <!-- Speech synthesis voice reader tools -->
+                <div class="flex items-center gap-2">
+                    <button onclick="playVoiceSynthesis()" title="Listen Question text" class="p-2 rounded bg-slate-850 hover:bg-slate-800 text-emerald-400"><i class="fa-solid fa-play"></i></button>
+                    <button onclick="pauseVoiceSynthesis()" title="Pause synthesis" class="p-2 rounded bg-slate-850 hover:bg-slate-800 text-amber-400"><i class="fa-solid fa-pause"></i></button>
+                    <button onclick="stopVoiceSynthesis()" title="Stop synthesis" class="p-2 rounded bg-slate-850 hover:bg-slate-800 text-rose-400"><i class="fa-solid fa-stop"></i></button>
+                    <div class="h-10 w-10 rounded-full border-2 border-slate-800 flex items-center justify-center">
+                        <span id="quiz-timer-text" class="text-xs font-bold text-amber-400">30</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress level tracker -->
+            <div class="w-full bg-slate-800 h-1">
+                <div id="quiz-progress-bar" class="bg-brand-500 h-1 transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <!-- Evaluation Core Area -->
+            <div class="p-6 sm:p-8 flex-1 space-y-4">
+                <div class="flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-widest font-bold">
+                    <span id="active-quiz-count">Question 1 of 5</span>
+                    <span id="active-quiz-earned-xp"><i class="fa-solid fa-gem text-amber-400"></i> +0 XP</span>
+                </div>
+
+                <h4 id="active-quiz-question-text" class="text-base sm:text-lg font-bold leading-relaxed">Please wait, loading active quiz details...</h4>
+
+                <!-- MCQ Options Grid layout -->
+                <div id="active-quiz-options-container" class="grid sm:grid-cols-2 gap-3 pt-2">
+                    <!-- Loaded dynamically -->
+                </div>
+
+                <!-- Explanation Container (Shows up after selection) -->
+                <div id="active-explanation-box" class="hidden p-4 rounded-xl border border-slate-800 bg-slate-950 text-xs text-slate-300 leading-relaxed space-y-1">
+                    <p class="font-bold text-brand-400 uppercase tracking-wider text-[10px]">AI Explanation Context</p>
+                    <p id="active-explanation-text">Explanatory details...</p>
+                </div>
+            </div>
+
+            <!-- Footer Utilities -->
+            <div class="p-5 bg-slate-950/50 border-t border-slate-800/80 flex justify-between items-center">
+                <button onclick="terminateQuizSession()" class="text-xs text-rose-500 font-bold hover:underline"><i class="fa-solid fa-circle-xmark"></i> Exit Game</button>
+                <div class="flex gap-2">
+                    <button id="quiz-bookmark-btn" onclick="toggleBookmarkActiveQuestion()" class="px-3 py-1.5 rounded bg-slate-850 hover:bg-slate-800 text-xs text-slate-300"><i class="fa-solid fa-bookmark"></i> Bookmark</button>
+                    <button id="quiz-next-btn" onclick="handleNextQuestion()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs" disabled>Next Question</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPORT CARD & CERTIFICATION OVERLAY -->
+    <div id="quiz-score-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex justify-center items-center p-4">
+        <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white p-6 space-y-6 shadow-2xl">
+            <div class="text-center space-y-2">
+                <div class="h-16 w-16 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center text-3xl mx-auto border-4 border-amber-500/20 shadow-md">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <span class="text-[10px] uppercase font-extrabold text-slate-400 tracking-wider block">Evaluation Complete</span>
+                <h2 id="score-modal-heading" class="text-xl sm:text-2xl font-extrabold">Exemplary Performance!</h2>
+                <p id="score-modal-subtext" class="text-xs text-slate-400">GK World Geography</p>
+            </div>
+
+            <!-- Scores details grid layout -->
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 dark:bg-slate-950 rounded-xl p-3 text-center">
+                <div>
+                    <span class="block text-[9px] uppercase font-bold text-slate-400">Final Score</span>
+                    <span id="score-stat-grade" class="block font-black text-brand-500 text-base">0 / 0</span>
+                </div>
+                <div>
+                    <span class="block text-[9px] uppercase font-bold text-slate-400">Total XP Gained</span>
+                    <span id="score-stat-xp" class="block font-black text-amber-500 text-base">+0 XP</span>
+                </div>
+                <div>
+                    <span class="block text-[9px] uppercase font-bold text-slate-400">Accuracy Rate</span>
+                    <span id="score-stat-accuracy" class="block font-black text-emerald-500 text-base">100%</span>
+                </div>
+            </div>
+
+            <!-- Certifications desk -->
+            <div id="certificate-status-box" class="p-3 bg-brand-50/50 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-800 rounded-xl text-xs flex justify-between items-center">
+                <div class="space-y-0.5">
+                    <h5 class="font-bold text-slate-800 dark:text-brand-300">Quiz Completion Certificate</h5>
+                    <p class="text-[10px] text-slate-400">Perfect scorecard unlocked a dynamic printable credential.</p>
+                </div>
+                <button onclick="launchCertificateViewer()" class="px-3 py-1.5 bg-amber-500 text-slate-950 text-[10px] font-bold rounded-lg uppercase">View Cert</button>
+            </div>
+
+            <!-- Core responses check area -->
+            <div class="text-left border border-slate-200 dark:border-slate-800 rounded-lg p-3 bg-slate-50 dark:bg-slate-950 max-h-40 overflow-y-auto no-scrollbar space-y-2 text-xs">
+                <p class="font-bold text-slate-400 uppercase tracking-widest text-[9px] border-b border-slate-200 dark:border-slate-800 pb-1">Answers Evaluation Log</p>
+                <div id="score-review-container" class="space-y-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="closeScoreModal()" class="flex-1 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold">Done</button>
+                <button onclick="restartActiveQuizSession()" class="flex-1 py-2 bg-brand-500 text-white rounded-lg text-xs font-bold">Retry Challenge</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DYNAMIC DIPLOMA / CERTIFICATE VIEWPORT DIALOGUE -->
+    <div id="certificate-viewer" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex justify-center items-center p-4">
+        <div class="w-full max-w-2xl bg-white text-slate-900 rounded-xl overflow-hidden shadow-2xl p-6 sm:p-10 flex flex-col justify-between" style="min-height: 480px;">
+            <div class="border-8 border-double border-amber-500 p-6 sm:p-10 flex-1 flex flex-col justify-between text-center relative" id="printable-certificate">
+                
+                <!-- Vintage style SVG Seal decoration -->
+                <div class="absolute top-4 right-4 opacity-10 text-6xl"><i class="fa-solid fa-award"></i></div>
+                <div class="space-y-2">
+                    <h1 class="text-lg sm:text-2xl font-black uppercase tracking-widest text-slate-800">QuizArena Pro Certificate</h1>
+                    <span class="block text-[10px] uppercase font-bold tracking-wider text-amber-500">Official Document of Knowledge Accomplishments</span>
+                </div>
+
+                <div class="my-6 space-y-2">
+                    <p class="text-xs italic text-slate-500">This certifies that general knowledge candidate</p>
+                    <p class="text-lg sm:text-2xl font-black underline decoration-amber-500" id="certificate-user-name">Guest User</p>
+                    <p class="text-xs max-w-sm mx-auto text-slate-500 leading-relaxed">has successfully played and evaluated the customized curriculum topic test <strong id="certificate-quiz-title" class="text-brand-700 font-extrabold">GK World History</strong> with a top tier accuracy index.</p>
+                </div>
+
+                <div class="flex justify-between items-end border-t border-slate-200 pt-6 mt-4">
+                    <div class="text-left">
+                        <span class="block text-[8px] uppercase tracking-wider text-slate-400 font-bold">Credential Date</span>
+                        <span class="font-extrabold text-[11px]" id="certificate-date">June 21, 2026</span>
+                    </div>
+                    <!-- Mock signatures seal -->
+                    <div class="text-center">
+                        <p class="font-serif italic text-xs text-slate-700">Gemini AI Engine</p>
+                        <span class="block text-[8px] uppercase tracking-wider text-slate-400 border-t border-slate-200 mt-1 pt-1 font-bold">Verification Sign</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons bar (Filtered out during native window prints) -->
+            <div class="flex gap-2 pt-6 flex-shrink-0">
+                <button onclick="closeCertificateViewer()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-xs font-semibold">Exit Viewer</button>
+                <button onclick="window.print()" class="flex-1 py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded shadow-md"><i class="fa-solid fa-print"></i> Print Document</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual notes writing overlay dialogue -->
+    <div id="note-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex justify-center items-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h3 class="font-bold text-lg"><i class="fa-solid fa-pencil text-brand-500 mr-2"></i> Save Revision Note</h3>
+            <div class="space-y-3">
+                <input type="text" id="note-title-input" placeholder="Topic title / Subject tag" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none">
+                <textarea id="note-body-input" rows="4" placeholder="Type key educational facts or formula details..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeNoteModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-850 text-slate-600 dark:text-slate-300 text-xs font-semibold">Cancel</button>
+                <button onclick="saveRevisionNote()" class="px-5 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold shadow-md">Commit Notes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Tier Checkout Modal Dialog -->
+    <div id="premium-membership-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex justify-center items-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-2xl p-6 sm:p-8 space-y-6 relative text-center">
+            <button onclick="closePremiumModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i class="fa-solid fa-times"></i></button>
+            
+            <div class="h-16 w-16 bg-amber-500/10 text-amber-500 rounded-full mx-auto flex items-center justify-center text-3xl border border-amber-500/20 shadow-md">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+
+            <div class="space-y-1">
+                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Upgrade to Premium Pro</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">Gain immediate access to premium UPSC preps, unlimited AI quiz generation, and verified printable achievements documents.</p>
+            </div>
+
+            <!-- Plans Cards -->
+            <div class="p-4 rounded-2xl border-2 border-brand-500 bg-brand-500/5 text-left relative flex justify-between items-center">
+                <div class="space-y-0.5">
+                    <h4 class="font-bold text-xs">All-Inclusive Monthly Access</h4>
+                    <p class="text-[10px] text-slate-400">Cancel subscriptions at any point.</p>
+                </div>
+                <span class="font-extrabold text-brand-600 dark:text-brand-400">$4.99/mo</span>
+            </div>
+
+            <div class="space-y-2">
+                <button onclick="processMembershipMockPayment()" class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-xl shadow-lg">Purchase Pro Membership</button>
+                <p class="text-[10px] text-slate-400 italic">Payments processed using secure educational simulated gateways.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN FOOTER -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-10 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-400 gap-4">
+            <p>© 2026 QuizArena Pro Enterprise. All rights reserved. Powered by Gemini AI Hubs.</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:underline">Security Protocols</a>
+                <a href="#" class="hover:underline">Affiliate Rules</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPT LOGICS -->
+    <script>
+        // GLOBAL STATE ENGINE
+        const state = {
+            activePage: 'home',
+            user: {
+                name: 'Guest User',
+                email: 'guest@quizarena.com',
+                xp: 220,
+                streak: 1,
+                cleared: 2,
+                avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop',
+                target: 'UPSC Civil Services',
+                isPremium: false,
+                badges: ['Pioneer']
+            },
+            quizzes: [],
+            currentAffairs: [],
+            history: [],
+            notes: [],
+            pdfs: [],
+            leaderboard: { daily: [], weekly: [], monthly: [] },
+            notifications: [
+                { id: 1, text: "Welcome to QuizArena upgraded educational desk!", time: "Just now", icon: "fa-graduation-cap" }
+            ],
+            currentQuizSession: null,
+            timerInterval: null,
+            voiceSpeech: null,
+            voicePaused: false
+        };
+
+        // EXHAUSTIVE QUESTIONS DATA SEEDS (GK, Sports, Islamic, Exams Prep)
+        const SEED_QUESTIONS = [
+            // GK Zone
+            { id: 1, category: 'gk', topic: 'Geography', difficulty: 'easy', text: "Which is the largest desert in the world?", options: ["Antarctic Desert", "Sahara Desert", "Gobi Desert", "Kalahari Desert"], answer: "Antarctic Desert", explanation: "The Antarctic Polar Desert covers the continent of Antarctica and is the largest cold desert globally.", time: 20 },
+            { id: 2, category: 'gk', topic: 'Science', difficulty: 'easy', text: "What is the chemical symbol for gold?", options: ["Au", "Ag", "Fe", "Cu"], answer: "Au", explanation: "The chemical symbol Au originates from the Latin word 'aurum' meaning shining dawn.", time: 20 },
+            { id: 3, category: 'gk', topic: 'History', difficulty: 'medium', text: "Who was the first emperor of the Maurya Empire in India?", options: ["Chandragupta Maurya", "Ashoka the Great", "Bindusara", "Samudragupta"], answer: "Chandragupta Maurya", explanation: "Chandragupta Maurya founded the Mauryan Empire in 322 BCE with the support of Kautilya.", time: 30 },
+            
+            // Sports Zone
+            { id: 4, category: 'sports', topic: 'Football', difficulty: 'easy', text: "Which nation won the FIFA World Cup in 2022?", options: ["Argentina", "France", "Brazil", "Croatia"], answer: "Argentina", explanation: "Argentina won their third title in Qatar defeating France in a penalty shootout.", time: 20 },
+            { id: 5, category: 'sports', topic: 'Olympics', difficulty: 'medium', text: "In which city did Usain Bolt set the historic 100m world record of 9.58 seconds?", options: ["Berlin", "Beijing", "London", "Rio de Janeiro"], answer: "Berlin", explanation: "Bolt set the 9.58 record at the 2009 IAAF World Athletics Championships in Berlin, Germany.", time: 25 },
+            
+            // Islamic Studies Zone
+            { id: 6, category: 'islamic', topic: 'Islamic History', difficulty: 'easy', text: "Which historical century witnessed the Golden Age of Islamic scientific revolutions?", options: ["8th to 14th Century", "1st to 4th Century", "15th Century", "18th Century"], answer: "8th to 14th Century", explanation: "The Islamic Golden Age was a period of cultural, economic, and scientific flourishing under the Abbasid Caliphate.", time: 30 },
+            { id: 7, category: 'islamic', topic: 'Islamic Philosophy', difficulty: 'medium', text: "Who compiled the famous medical compendium 'The Canon of Medicine' in Islamic history?", options: ["Ibn Sina (Avicenna)", "Al-Khwarizmi", "Ibn Rushd (Averroes)", "Al-Ghazali"], answer: "Ibn Sina (Avicenna)", explanation: "Ibn Sina wrote the Canon of Medicine, which remained a standard medical reference across Europe and the East for centuries.", time: 30 },
+            { id: 8, category: 'islamic', topic: 'Islamic Theology', difficulty: 'easy', text: "In which city was Prophet Muhammad (PBUH) born?", options: ["Mecca", "Medina", "Jerusalem", "Taif"], answer: "Mecca", explanation: "Prophet Muhammad (PBUH) was born in Mecca in the Year of the Elephant (around 570 CE).", time: 20 },
+
+            // Exams Prep Zone (Civil Services PSC / UPSC)
+            { id: 9, category: 'exams', topic: 'UPSC Polity', difficulty: 'hard', text: "Which constitutional amendment introduced the municipal bodies framework as Part IXA of India's Constitution?", options: ["74th Amendment Act", "73rd Amendment Act", "42nd Amendment Act", "86th Amendment Act"], answer: "74th Amendment Act", explanation: "The 74th Constitutional Amendment of 1992 recognized municipal urban local governance frameworks in India.", time: 40 },
+            { id: 10, category: 'exams', topic: 'PSC Geography', difficulty: 'hard', text: "The Ten Degree Channel divides which geographical island territories of India?", options: ["Andaman and Nicobar Islands", "Lakshadweep and Maldives", "Minicoy and Amindivi", "Niel and Havelock Islands"], answer: "Andaman and Nicobar Islands", explanation: "The Ten Degree Channel separates the Andaman Islands from the Nicobar Islands group in the Bay of Bengal.", time: 30 }
+        ];
+
+        const SEED_NEWS = [
+            { id: 1, title: "ISRO Successfully Launches Next Generation NavIC Satellite", desc: "India's space agency deploys the GSLV-F12 mission to strengthen standard geographical navigational signals and tracking accuracy.", tag: "science", bookmarked: false },
+            { id: 2, title: "AI Framework Regulates Medical Diagnoses Standards Across PSC Curriculums", desc: "Government committees approve standard certifications and training frameworks regarding the ethics of artificial intelligence diagnostics tools.", tag: "national", bookmarked: false }
+        ];
+
+        const SEED_PDFS = [
+            { title: "UPSC General Studies Paper I Notes", url: "#" },
+            { title: "Islamic Civilization Scientific Discoveries Notes", url: "#" }
+        ];
+
+        // INITIALIZER FUNCTIONS
+        window.addEventListener('DOMContentLoaded', () => {
+            initStorage();
+            setupTheme();
+            setupDynamicVisuals();
+            renderAllSections();
+            checkPWAOfflineMode();
+        });
+
+        function initStorage() {
+            // Seed localStorage parameters
+            if (!localStorage.getItem('quizarena_quizzes')) {
+                localStorage.setItem('quizarena_quizzes', JSON.stringify(SEED_QUESTIONS));
+            }
+            if (!localStorage.getItem('quizarena_news')) {
+                localStorage.setItem('quizarena_news', JSON.stringify(SEED_NEWS));
+            }
+            if (!localStorage.getItem('quizarena_pdfs')) {
+                localStorage.setItem('quizarena_pdfs', JSON.stringify(SEED_PDFS));
+            }
+            if (!localStorage.getItem('quizarena_user')) {
+                localStorage.setItem('quizarena_user', JSON.stringify(state.user));
+            }
+            if (!localStorage.getItem('quizarena_notes')) {
+                localStorage.setItem('quizarena_notes', JSON.stringify([
+                    { id: 1, title: "74th Municipal Reform Note", body: "Remember part IXA covers civic body frameworks. Enacted on municipal rules in 1992." }
+                ]));
+            }
+            if (!localStorage.getItem('quizarena_history')) {
+                localStorage.setItem('quizarena_history', JSON.stringify([
+                    { title: "Geography Basics", category: "GK Zone", score: "2/3", xp: 40, date: "Yesterday" }
+                ]));
+            }
+
+            // Bind State variables
+            state.quizzes = JSON.parse(localStorage.getItem('quizarena_quizzes'));
+            state.currentAffairs = JSON.parse(localStorage.getItem('quizarena_news'));
+            state.pdfs = JSON.parse(localStorage.getItem('quizarena_pdfs'));
+            state.user = JSON.parse(localStorage.getItem('quizarena_user'));
+            state.notes = JSON.parse(localStorage.getItem('quizarena_notes'));
+            state.history = JSON.parse(localStorage.getItem('quizarena_history'));
+
+            buildDynamicLeaderboard();
+            updateGlobalHeaderMetrics();
+        }
+
+        // LEADERBOARDS GENERATOR
+        function buildDynamicLeaderboard() {
+            const staticCompetitors = [
+                { name: "Rahul Varma", xp: 1200, accuracy: "96%", active: false },
+                { name: "Shabna Begum", xp: 950, accuracy: "92%", active: false },
+                { name: "Suresh Menon", xp: 800, accuracy: "89%", active: false }
+            ];
+
+            // Push current user details
+            staticCompetitors.push({
+                name: state.user.name,
+                xp: state.user.xp,
+                accuracy: "91%",
+                active: true
+            });
+
+            staticCompetitors.sort((a, b) => b.xp - a.xp);
+
+            state.leaderboard.daily = staticCompetitors;
+            state.leaderboard.weekly = staticCompetitors.map(u => ({ ...u, xp: u.xp + 400 }));
+            state.leaderboard.monthly = staticCompetitors.map(u => ({ ...u, xp: u.xp + 1500 }));
+        }
+
+        function updateGlobalHeaderMetrics() {
+            document.getElementById('nav-user-avatar').src = state.user.avatar;
+            document.getElementById('menu-user-name').innerText = state.user.name;
+            document.getElementById('menu-user-email').innerText = state.user.email;
+            document.getElementById('streak-badge-count').innerText = `${state.user.streak} Days`;
+
+            // Profile Section Fields
+            document.getElementById('profile-name-input').value = state.user.name;
+            document.getElementById('profile-email-input').value = state.user.email;
+            document.getElementById('profile-avatar-input').value = state.user.avatar;
+            document.getElementById('profile-target-select').value = state.user.target;
+
+            document.getElementById('profile-avatar-display').src = state.user.avatar;
+            document.getElementById('profile-name-display').innerText = state.user.name;
+
+            // Premium Visuals Updates
+            const premBdg = document.getElementById('premium-badge-global');
+            const premTierBdg = document.getElementById('premium-tier-badge');
+            if (state.user.isPremium) {
+                premBdg.classList.remove('hidden');
+                premTierBdg.innerText = "Premium VIP Plan";
+                premTierBdg.className = "inline-block mt-1 px-3 py-1 bg-amber-500 text-slate-950 text-[10px] font-bold uppercase rounded-full shadow";
+            } else {
+                premBdg.classList.add('hidden');
+                premTierBdg.innerText = "Free Tier Plan";
+            }
+        }
+
+        // THEME CONTROLLERS
+        function setupTheme() {
+            const saved = localStorage.getItem('theme') || 'dark';
+            const body = document.documentElement;
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+            if (saved === 'dark') {
+                body.classList.add('dark');
+                darkIcon.classList.add('hidden');
+                lightIcon.classList.remove('hidden');
+            } else {
+                body.classList.remove('dark');
+                darkIcon.classList.remove('hidden');
+                lightIcon.classList.add('hidden');
+            }
+
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                if (body.classList.contains('dark')) {
+                    body.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                    darkIcon.classList.remove('hidden');
+                    lightIcon.classList.add('hidden');
+                } else {
+                    body.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                    darkIcon.classList.add('hidden');
+                    lightIcon.classList.remove('hidden');
+                }
+            });
+
+            // Handle dropdown closures
+            const profileBtn = document.getElementById('profile-btn');
+            const userMenu = document.getElementById('user-menu');
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('click', () => {
+                userMenu.classList.add('hidden');
+            });
+        }
+
+        function showToast(title, msg, status = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-xl border glass-effect transition-all duration-300 transform translate-y-2 opacity-0 shadow-lg text-xs ${
+                status === 'success' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : 'bg-rose-500/10 border-rose-500/20 text-rose-500'
+            }`;
+            toast.innerHTML = `
+                <div class="flex gap-2.5 items-start">
+                    <i class="fa-solid ${status === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'} mt-0.5"></i>
+                    <div>
+                        <h5 class="font-bold uppercase tracking-wider text-[10px]">${title}</h5>
+                        <p class="text-slate-500 dark:text-slate-300 mt-0.5 font-medium leading-normal">${msg}</p>
+                    </div>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 3500);
+        }
+
+        // CENTRAL PAGE ROUTER
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => {
+                p.classList.add('hidden');
+            });
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('page-fade');
+            }
+
+            // Navigation style updates
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('data-page') === pageId) {
+                    link.className = "nav-link px-3 py-2 rounded-lg text-sm font-bold bg-brand-500/10 text-brand-500";
+                } else {
+                    link.className = "nav-link px-3 py-2 rounded-lg text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-600 dark:text-slate-300";
+                }
+            });
+
+            state.activePage = pageId;
+            renderAllSections();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // SECTION RENDER COORDINATION
+        function renderAllSections() {
+            if (state.activePage === 'home') renderHomePage();
+            if (state.activePage === 'gk') renderGKPage();
+            if (state.activePage === 'sports') renderSportsPage();
+            if (state.activePage === 'islamic') renderIslamicPage();
+            if (state.activePage === 'affairs') renderAffairsPage();
+            if (state.activePage === 'exams') renderExamsPage();
+            if (state.activePage === 'leaderboard') renderLeaderboardPage();
+            if (state.activePage === 'dashboard') renderDashboardPage();
+            if (state.activePage === 'profile') renderProfilePage();
+            if (state.activePage === 'admin') renderAdminPage();
+        }
+
+        // PERSONALIZED SUBJECT RECOMMENDATION CALCULATOR (Adaptive suggestion)
+        function renderPersonalizedRecommendations() {
+            const container = document.getElementById('ai-recommendations-list');
+            container.innerHTML = '';
+
+            const subjects = [
+                { title: "Islamic Scientific Inventions", cat: "islamic", tag: "Medium", desc: "Scientific developments under historic caliphates." },
+                { title: "UPSC Legislative Amendments", cat: "exams", tag: "Hard", desc: "UPSC polity specific structural amendments." },
+                { title: "GK Global Physical Geographies", cat: "gk", tag: "Easy", desc: "Syllabus standard continents physical outlines." }
+            ];
+
+            subjects.forEach(sub => {
+                const isPremiumLocked = (sub.cat === 'exams' && !state.user.isPremium);
+                const block = document.createElement('div');
+                block.className = `p-4 rounded-xl border border-slate-250 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex flex-col justify-between relative shadow-sm ${
+                    isPremiumLocked ? 'opacity-80 border-dashed' : ''
+                }`;
+                block.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-[10px] uppercase font-bold text-slate-400">
+                            <span>Recommended Focus</span>
+                            <span class="text-indigo-500">${sub.tag}</span>
+                        </div>
+                        <h4 class="font-bold text-xs flex items-center gap-1">
+                            ${sub.title}
+                            ${isPremiumLocked ? '<span class="bg-amber-500 text-slate-950 text-[8px] px-1 rounded font-bold uppercase"><i class="fa-solid fa-lock"></i> PRO</span>' : ''}
+                        </h4>
+                        <p class="text-[10px] text-slate-400 leading-normal">${sub.desc}</p>
+                    </div>
+                    <button onclick="startSpecificQuiz('${sub.cat}', '${sub.title}', '${sub.tag.toLowerCase()}')" class="mt-4 w-full py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-semibold text-[10px] shadow-sm">
+                        Launch recommended study
+                    </button>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        // GK ZONE RENDERING
+        function renderGKPage(tierFilter = 'all') {
+            const container = document.getElementById('gk-quizzes-grid');
+            container.innerHTML = '';
+
+            const subset = state.quizzes.filter(q => q.category === 'gk');
+            const topics = [...new Set(subset.map(q => q.topic))];
+
+            topics.forEach(t => {
+                const tQuestions = subset.filter(q => q.topic === t);
+                const avgDiff = tQuestions[0].difficulty;
+
+                const block = document.createElement('div');
+                block.className = "p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm hover:shadow-md transition-all";
+                block.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase">
+                            <span class="bg-indigo-500/10 text-indigo-500 px-2.5 py-0.5 rounded-full">${avgDiff}</span>
+                            <span class="text-slate-400">${tQuestions.length} Questions</span>
+                        </div>
+                        <h3 class="font-bold text-base">${t} Challenge</h3>
+                        <p class="text-xs text-slate-400">Comprehensive multiple-choice testing regarding ${t}.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 mt-4 flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-gem text-amber-500"></i> +${tQuestions.length * 20} XP</span>
+                        <button onclick="startSpecificQuiz('gk', '${t}', '${avgDiff}')" class="px-4 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded text-xs font-semibold shadow-sm">Start Quiz</button>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        // SPORTS ZONE RENDERING
+        function renderSportsPage() {
+            const container = document.getElementById('sports-quizzes-grid');
+            container.innerHTML = '';
+
+            const subset = state.quizzes.filter(q => q.category === 'sports');
+            const topics = [...new Set(subset.map(q => q.topic))];
+
+            topics.forEach(t => {
+                const tQuestions = subset.filter(q => q.topic === t);
+                const avgDiff = tQuestions[0].difficulty;
+
+                const block = document.createElement('div');
+                block.className = "p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm hover:shadow-md transition-all";
+                block.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase">
+                            <span class="bg-emerald-500/10 text-emerald-500 px-2.5 py-0.5 rounded-full">${avgDiff}</span>
+                            <span class="text-slate-400">${tQuestions.length} Questions</span>
+                        </div>
+                        <h3 class="font-bold text-base">${t} Test</h3>
+                        <p class="text-xs text-slate-400">Play historical statistics, matches archives, and iconic rosters in ${t}.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 mt-4 flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-gem text-amber-500"></i> +${tQuestions.length * 20} XP</span>
+                        <button onclick="startSpecificQuiz('sports', '${t}', '${avgDiff}')" class="px-4 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded text-xs font-semibold shadow-sm">Start Arena</button>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        // ISLAMIC LECTURES PORTAL
+        function renderIslamicPage() {
+            const container = document.getElementById('islamic-quizzes-grid');
+            container.innerHTML = '';
+
+            const subset = state.quizzes.filter(q => q.category === 'islamic');
+            const topics = [...new Set(subset.map(q => q.topic))];
+
+            topics.forEach(t => {
+                const tQuestions = subset.filter(q => q.topic === t);
+                const avgDiff = tQuestions[0].difficulty;
+
+                const block = document.createElement('div');
+                block.className = "p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm hover:shadow-md transition-all";
+                block.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase">
+                            <span class="bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full">${avgDiff}</span>
+                            <span class="text-slate-400">${tQuestions.length} Questions</span>
+                        </div>
+                        <h3 class="font-bold text-base">${t} Learning</h3>
+                        <p class="text-xs text-slate-400">Comprehensive study modules exploring Islamic records, civilizations and scholars.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 mt-4 flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-gem text-amber-500"></i> +${tQuestions.length * 20} XP</span>
+                        <button onclick="startSpecificQuiz('islamic', '${t}', '${avgDiff}')" class="px-4 py-1.5 bg-emerald-500 text-white rounded text-xs font-semibold shadow-sm">Play Unit</button>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        // CURRENT AFFAIRS SECTION
+        function renderAffairsPage() {
+            const container = document.getElementById('affairs-articles-grid');
+            container.innerHTML = '';
+
+            state.currentAffairs.forEach(n => {
+                const block = document.createElement('div');
+                block.className = "p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3 relative";
+                block.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[9px] bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 px-2 py-0.5 rounded font-bold uppercase">${n.tag}</span>
+                            <button onclick="bookmarkAffair(${n.id})" class="text-slate-400 hover:text-amber-500"><i class="${n.bookmarked ? 'fa-solid text-amber-500' : 'fa-regular'} fa-bookmark"></i></button>
+                        </div>
+                        <h4 class="font-bold text-sm">${n.title}</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed">${n.desc}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-50 dark:border-slate-800/80 flex justify-between items-center text-[10px] text-slate-400 font-medium">
+                        <span>Updated: Today</span>
+                        <button onclick="convertAffairsToNote('${n.title}', '${n.desc}')" class="text-brand-500 hover:underline font-bold">Convert to Note</button>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        function convertAffairsToNote(title, body) {
+            document.getElementById('note-title-input').value = `Brief: ${title}`;
+            document.getElementById('note-body-input').value = body;
+            document.getElementById('note-modal').classList.remove('hidden');
+        }
+
+        // PSC / UPSC REVISION HUB
+        function renderExamsPage() {
+            const container = document.getElementById('exams-quizzes-grid');
+            container.innerHTML = '';
+
+            const subset = state.quizzes.filter(q => q.category === 'exams');
+            const topics = [...new Set(subset.map(q => q.topic))];
+
+            topics.forEach(t => {
+                const tQuestions = subset.filter(q => q.topic === t);
+                const avgDiff = tQuestions[0].difficulty;
+                const isLocked = (!state.user.isPremium);
+
+                const block = document.createElement('div');
+                block.className = `p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm hover:shadow-md transition-all ${
+                    isLocked ? 'border-dashed opacity-95' : ''
+                }`;
+                block.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase">
+                            <span class="bg-amber-500/10 text-amber-500 px-2.5 py-0.5 rounded-full">${avgDiff}</span>
+                            <span class="text-slate-400">${tQuestions.length} Questions</span>
+                        </div>
+                        <h3 class="font-bold text-base flex items-center gap-1.5">
+                            ${t} Mock
+                            ${isLocked ? '<span class="bg-amber-500 text-slate-950 text-[9px] px-2 rounded-full font-bold uppercase"><i class="fa-solid fa-lock"></i> PRO</span>' : ''}
+                        </h3>
+                        <p class="text-xs text-slate-400">High Tier mock examinations following real evaluation syllabi formats.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 mt-4 flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400"><i class="fa-solid fa-gem text-amber-500"></i> +${tQuestions.length * 30} XP</span>
+                        <button onclick="startSpecificQuiz('exams', '${t}', '${avgDiff}')" class="px-4 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded text-xs font-semibold shadow-sm">Play Exam</button>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+
+            // Load Notes Desk List
+            const notesBox = document.getElementById('notes-desktop-list');
+            notesBox.innerHTML = '';
+            if (state.notes.length === 0) {
+                notesBox.innerHTML = `<p class="text-xs text-slate-400">No active preparation notes saved yet.</p>`;
+            } else {
+                state.notes.forEach(note => {
+                    const row = document.createElement('div');
+                    row.className = "p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-between items-start text-xs";
+                    row.innerHTML = `
+                        <div class="space-y-1">
+                            <h5 class="font-bold text-slate-800 dark:text-slate-200">${note.title}</h5>
+                            <p class="text-slate-400 leading-relaxed text-[11px]">${note.body}</p>
+                        </div>
+                        <button onclick="deleteNote(${note.id})" class="text-slate-400 hover:text-rose-500 ml-2 flex-shrink-0"><i class="fa-solid fa-trash-can"></i></button>
+                    `;
+                    notesBox.appendChild(row);
+                });
+            }
+
+            // PDF Document Vault Loader
+            const pdfBox = document.getElementById('pdf-library-list');
+            pdfBox.innerHTML = '';
+            state.pdfs.forEach(p => {
+                const item = document.createElement('a');
+                item.href = p.url;
+                item.className = "p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex justify-between items-center hover:bg-slate-100 dark:hover:bg-slate-900 transition-all text-xs";
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-file-pdf text-rose-500 text-sm"></i>
+                        <span class="font-bold text-slate-800 dark:text-slate-300 truncate max-w-[150px]">${p.title}</span>
+                    </div>
+                    <span class="text-[9px] bg-brand-500/10 text-brand-500 font-bold px-1.5 py-0.5 rounded uppercase">Download</span>
+                `;
+                pdfBox.appendChild(item);
+            });
+        }
+
+        // LEADERBOARD PAGE RENDERING
+        function renderLeaderboardPage(tab = 'daily') {
+            const columns = ['daily', 'weekly', 'monthly'];
+            columns.forEach(col => {
+                const tabBtn = document.getElementById(`lead-tab-${col}`);
+                if (col === tab) {
+                    tabBtn.className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow";
+                } else {
+                    tabBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400";
+                }
+            });
+
+            const currentScores = state.leaderboard[tab];
+            const podiumBox = document.getElementById('leaderboard-podium');
+            podiumBox.innerHTML = '';
+
+            const visualOrder = [1, 0, 2]; // 2nd, 1st, 3rd
+            visualOrder.forEach(idx => {
+                const userObj = currentScores[idx];
+                if (!userObj) return;
+
+                const nameTag = idx === 0 ? "1st" : (idx === 1 ? "2nd" : "3rd");
+                const colorTheme = idx === 0 ? "text-amber-500" : (idx === 1 ? "text-slate-400" : "text-amber-700");
+                const heightClass = idx === 0 ? "h-36 bg-brand-500/10 border-brand-500/30" : (idx === 1 ? "h-28 bg-slate-500/10 border-slate-500/25" : "h-24 bg-slate-500/5 border-slate-500/20");
+
+                const card = document.createElement('div');
+                card.className = `flex flex-col items-center justify-end p-4 rounded-t-xl border border-b-0 text-center ${heightClass}`;
+                card.innerHTML = `
+                    <div class="space-y-1.5 pb-2">
+                        <i class="fa-solid fa-crown text-xl ${colorTheme}"></i>
+                        <h4 class="font-extrabold text-[11px] truncate max-w-[80px]">${userObj.name}</h4>
+                        <p class="text-[9px] text-slate-400 font-bold">${userObj.xp} XP</p>
+                    </div>
+                    <span class="text-[9px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full font-bold uppercase">${nameTag}</span>
+                `;
+                podiumBox.appendChild(card);
+            });
+
+            // Standings table loading
+            const listBody = document.getElementById('leaderboard-rows');
+            listBody.innerHTML = '';
+            currentScores.forEach((competitor, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all ${competitor.active ? 'bg-brand-500/5' : ''}`;
+                tr.innerHTML = `
+                    <td class="p-3 text-center font-bold text-slate-400">${idx + 1}</td>
+                    <td class="p-3 flex items-center gap-2">
+                        <div class="h-6 w-6 rounded-full bg-brand-500/10 text-brand-500 font-bold flex items-center justify-center text-[10px]">${competitor.name.charAt(0)}</div>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${competitor.name} ${competitor.active ? '<span class="text-[8px] bg-brand-500 text-white px-1.5 py-0.5 rounded font-bold uppercase ml-1">You</span>' : ''}</span>
+                    </td>
+                    <td class="p-3 text-center font-extrabold text-amber-500">${competitor.xp} XP</td>
+                    <td class="p-3 text-center font-bold text-emerald-500">${competitor.accuracy}</td>
+                `;
+                listBody.appendChild(tr);
+            });
+        }
+
+        function switchLeaderboard(col) {
+            renderLeaderboardPage(col);
+        }
+
+        // DASHBOARD AND ANALYTICS
+        let dashboardChartInstance = null;
+        function renderDashboardPage() {
+            // General Stats Metrics Loading
+            document.getElementById('dashboard-attempts-count').innerText = state.history.length;
+            document.getElementById('dashboard-xp-count').innerText = `${state.user.xp} XP`;
+
+            // Dynamic Certificates Desk Renderer
+            const certBox = document.getElementById('dynamic-certificate-desk');
+            certBox.innerHTML = '';
+
+            const unlockedTopics = [...new Set(state.history.filter(h => h.score.split('/')[0] === h.score.split('/')[1]).map(h => h.title))];
+
+            if (unlockedTopics.length === 0) {
+                certBox.innerHTML = `<p class="text-[11px] text-slate-400">Score a perfect 100% on any quiz challenge to unlock dynamic credentials.</p>`;
+            } else {
+                unlockedTopics.forEach(top => {
+                    const el = document.createElement('div');
+                    el.className = "p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex justify-between items-center text-xs";
+                    el.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-medal text-amber-500"></i>
+                            <span class="font-bold text-slate-800 dark:text-slate-300 truncate max-w-[150px]">${top} Achievement</span>
+                        </div>
+                        <button onclick="unfoldDynamicCertificate('${top}')" class="text-[10px] text-brand-500 hover:underline font-bold uppercase">View Certificate</button>
+                    `;
+                    certBox.appendChild(el);
+                });
+            }
+
+            // Evaluation Logs Desk Loader
+            const histBox = document.getElementById('history-dashboard-logs');
+            histBox.innerHTML = '';
+            if (state.history.length === 0) {
+                histBox.innerHTML = `<p class="text-xs text-slate-400">No active practices history recorded.</p>`;
+            } else {
+                state.history.forEach(log => {
+                    const row = document.createElement('div');
+                    row.className = "p-2.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-250 dark:border-slate-800 flex justify-between items-center text-[11px]";
+                    row.innerHTML = `
+                        <div>
+                            <h5 class="font-bold text-slate-800 dark:text-slate-200">${log.title}</h5>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">${log.category}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="block font-bold text-emerald-500">${log.score} score</span>
+                            <span class="text-[9px] text-slate-400 font-bold">+${log.xp} XP</span>
+                        </div>
+                    `;
+                    histBox.appendChild(row);
+                });
+            }
+
+            // Initialize/update graphs
+            setTimeout(initChartCanvas, 100);
+        }
+
+        function initChartCanvas() {
+            const canvas = document.getElementById('performanceChart');
+            if (!canvas) return;
+
+            if (dashboardChartInstance) {
+                dashboardChartInstance.destroy();
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            const textColor = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)';
+
+            dashboardChartInstance = new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Dynamic XP Gained',
+                        data: [40, 90, 60, 120, 80, 150, state.user.xp],
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.08)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: textColor } } },
+                    scales: {
+                        x: { grid: { color: gridColor }, ticks: { color: textColor } },
+                        y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                    }
+                }
+            });
+        }
+
+        // PROFILE SECTION SUBMISSIONS
+        function renderProfilePage() {
+            const form = document.getElementById('profile-update-form');
+            form.onsubmit = (e) => {
+                e.preventDefault();
+
+                state.user.name = document.getElementById('profile-name-input').value;
+                state.user.email = document.getElementById('profile-email-input').value;
+                state.user.avatar = document.getElementById('profile-avatar-input').value;
+                state.user.target = document.getElementById('profile-target-select').value;
+
+                localStorage.setItem('quizarena_user', JSON.stringify(state.user));
+                updateGlobalHeaderMetrics();
+                showToast("Account Saved", "Your profile preferences saved successfully.");
+            };
+        }
+
+        // --- FEATURE: AI QUIZ GENERATOR (REAL GEMINI API CALL) ---
+        async function generateAIQuiz() {
+            const topic = document.getElementById('ai-topic-input').value.trim();
+            if (!topic) {
+                showToast("Input Blank", "Please enter a study topic to prompt the AI generator.", "danger");
+                return;
+            }
+
+            showToast("AI Launching", "Connecting to Gemini AI server, constructing 5 bespoke MCQs. Please stand by...", "success");
+
+            // Define the system instructions for generating cleanly parsed JSON questions
+            const systemPrompt = "Act as an expert university curriculum professor. Construct exactly 5 challenging multiple-choice questions on the topic. Provide highly explanatory contexts for the answers.";
+            const userQuery = `Construct exactly 5 MCQs based on the topic "${topic}".
+            Return strictly a JSON array without markdown brackets matching this structure:
+            [
+              {
+                "text": "Question details here?",
+                "options": ["Option A", "Option B", "Option C", "Option D"],
+                "answer": "Option A",
+                "explanation": "Detailed explanation text why A is correct..."
+              }
+            ]`;
+
+            const apiKey = ""; // Canvas Runtime Injection Point
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                text: { type: "STRING" },
+                                options: { type: "ARRAY", items: { type: "STRING" } },
+                                answer: { type: "STRING" },
+                                explanation: { type: "STRING" }
+                            },
+                            required: ["text", "options", "answer", "explanation"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error("API server responded with error indicators.");
+                }
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsedQuestions = JSON.parse(jsonText);
+
+                if (parsedQuestions && parsedQuestions.length > 0) {
+                    // Start specific live session using dynamic questions pool
+                    startSpecificAISession(topic, parsedQuestions);
+                } else {
+                    throw new Error("Invalid output array dimensions from model candidate.");
+                }
+
+            } catch (err) {
+                console.error("AI Generation failure: ", err);
+                showToast("API Fallback", "Dynamic API rate-limits hit or offline. Initiating smart pre-generated mock questions...", "danger");
+                
+                // FALLBACK generator to ensure beautiful seamless functionality
+                const fallbackPool = [
+                    { text: `Which key milestone relates closely to "${topic}" history?`, options: ["Pioneering Scientific discoverings", "Ancient trading route coordinates", "Civics legal system definitions", "Industrial manufacturing advancements"], answer: "Pioneering Scientific discoverings", explanation: `The topic "${topic}" is primarily recognized by historic academic pioneers due to foundational discoveries.` },
+                    { text: `What is a primary research challenge facing scientists studying "${topic}" today?`, options: ["Atmospheric pressures variations", "Data processing scaling constraints", "Resource allocations scarcity", "Quantum modeling algorithmic complexities"], answer: "Data processing scaling constraints", explanation: `Analyzing modern "${topic}" models requires high-scale compute cluster deployments.` }
+                ];
+                startSpecificAISession(topic, fallbackPool);
+            }
+        }
+
+        function startSpecificAISession(topic, questions) {
+            // Map formatted custom questions
+            const sessionPool = questions.map((q, idx) => ({
+                id: 1000 + idx,
+                category: "AI Desk",
+                topic: topic,
+                difficulty: "adaptive",
+                text: q.text,
+                options: q.options,
+                answer: q.answer,
+                explanation: q.explanation || "No additional explanation context provided.",
+                time: 30
+            }));
+
+            state.currentQuizSession = {
+                category: "AI Desk",
+                topic: topic,
+                difficulty: "adaptive",
+                pool: sessionPool,
+                currentIndex: 0,
+                score: 0,
+                accumulatedXP: 0,
+                answersSummary: []
+            };
+
+            document.getElementById('quiz-modal').classList.remove('hidden');
+            loadGameplayQuestion();
+        }
+
+        // CORE QUIZ RUNTIME ENGINE
+        function launchQuickQuiz() {
+            startSpecificQuiz('gk', 'Geography', 'easy');
+        }
+
+        function startSpecificQuiz(cat, topic, diff) {
+            // Locate questions matching criteria
+            const set = state.quizzes.filter(q => q.category === cat && q.topic === topic);
+            if (set.length === 0) {
+                showToast("DB Empty", "No questions currently published under this category.", "danger");
+                return;
+            }
+
+            state.currentQuizSession = {
+                category: cat,
+                topic: topic,
+                difficulty: diff,
+                pool: set,
+                currentIndex: 0,
+                score: 0,
+                accumulatedXP: 0,
+                answersSummary: []
+            };
+
+            document.getElementById('quiz-modal').classList.remove('hidden');
+            loadGameplayQuestion();
+        }
+
+        function loadGameplayQuestion() {
+            const session = state.currentQuizSession;
+            const currentQ = session.pool[session.currentIndex];
+
+            // Reset Explanations visual boxes
+            document.getElementById('active-explanation-box').classList.add('hidden');
+
+            document.getElementById('active-quiz-title').innerText = `${session.topic} Challenge`;
+            document.getElementById('active-quiz-category').innerText = `${session.category.toUpperCase()} Zone • ${session.difficulty.toUpperCase()} Level`;
+
+            // Setup timer interval
+            clearInterval(state.timerInterval);
+            initTimerCountdown(currentQ.time);
+
+            // Progress evaluations
+            const pct = ((session.currentIndex + 1) / session.pool.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+            document.getElementById('active-quiz-count').innerText = `Question ${session.currentIndex + 1} of ${session.pool.length}`;
+            document.getElementById('active-quiz-earned-xp').innerHTML = `<i class="fa-solid fa-gem text-amber-500"></i> +${session.accumulatedXP} XP`;
+
+            // Load Question context
+            document.getElementById('active-quiz-question-text').innerText = currentQ.text;
+
+            // Load MCQ Buttons options
+            const box = document.getElementById('active-quiz-options-container');
+            box.innerHTML = '';
+
+            // Shuffle array
+            const optionsList = [...currentQ.options];
+
+            optionsList.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "p-3.5 text-left text-xs bg-slate-800 border border-slate-700 hover:border-brand-500 rounded-xl transition-all focus:outline-none";
+                btn.onclick = () => selectMCQOption(btn, opt);
+                btn.innerText = opt;
+                box.appendChild(btn);
+            });
+
+            document.getElementById('quiz-next-btn').disabled = true;
+        }
+
+        function initTimerCountdown(maxSec) {
+            let left = maxSec;
+            const timerLabel = document.getElementById('quiz-timer-text');
+            timerLabel.innerText = left;
+
+            state.timerInterval = setInterval(() => {
+                left--;
+                timerLabel.innerText = left;
+                if (left <= 5) {
+                    timerLabel.className = "text-xs font-black text-rose-500 animate-ping";
+                } else {
+                    timerLabel.className = "text-xs font-bold text-amber-400";
+                }
+
+                if (left <= 0) {
+                    clearInterval(state.timerInterval);
+                    forceTimeoutSelection();
+                }
+            }, 1000);
+        }
+
+        function selectMCQOption(button, selection) {
+            const session = state.currentQuizSession;
+            const currentQ = session.pool[session.currentIndex];
+            clearInterval(state.timerInterval);
+
+            const isCorrect = (selection === currentQ.answer);
+            if (isCorrect) {
+                session.score++;
+                session.accumulatedXP += 20;
+            }
+
+            // Visual feedback loop
+            const buttons = document.querySelectorAll('#active-quiz-options-container button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.innerText === currentQ.answer) {
+                    btn.className = "p-3.5 text-left text-xs bg-emerald-500/10 border-emerald-500 text-emerald-400 font-bold rounded-xl";
+                } else if (btn === button) {
+                    btn.className = "p-3.5 text-left text-xs bg-rose-500/10 border-rose-500 text-rose-400 font-bold rounded-xl";
+                } else {
+                    btn.className = "p-3.5 text-left text-xs bg-slate-900 border border-slate-800 text-slate-500 rounded-xl opacity-60";
+                }
+            });
+
+            // Reveal Explainers Box
+            const expBox = document.getElementById('active-explanation-box');
+            const expText = document.getElementById('active-explanation-text');
+            expBox.classList.remove('hidden');
+            expText.innerText = currentQ.explanation || "The correct factual answer aligns with standard academic curriculums.";
+
+            session.answersSummary.push({
+                question: currentQ.text,
+                userPick: selection,
+                correctVal: currentQ.answer,
+                isCorrect: isCorrect
+            });
+
+            document.getElementById('quiz-next-btn').disabled = false;
+        }
+
+        function forceTimeoutSelection() {
+            const session = state.currentQuizSession;
+            const currentQ = session.pool[session.currentIndex];
+
+            const buttons = document.querySelectorAll('#active-quiz-options-container button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.innerText === currentQ.answer) {
+                    btn.className = "p-3.5 text-left text-xs bg-emerald-500/10 border-emerald-500 text-emerald-400 font-bold rounded-xl";
+                } else {
+                    btn.className = "p-3.5 text-left text-xs bg-slate-900 border border-slate-800 text-slate-500 rounded-xl opacity-60";
+                }
+            });
+
+            session.answersSummary.push({
+                question: currentQ.text,
+                userPick: "Time Expired",
+                correctVal: currentQ.answer,
+                isCorrect: false
+            });
+
+            document.getElementById('quiz-next-btn').disabled = false;
+            showToast("Timeout", "Question timer expired. Revealing correct fact...", "danger");
+        }
+
+        function handleNextQuestion() {
+            const session = state.currentQuizSession;
+            session.currentIndex++;
+
+            if (session.currentIndex < session.pool.length) {
+                loadGameplayQuestion();
+            } else {
+                completeQuizSession();
+            }
+        }
+
+        function completeQuizSession() {
+            const session = state.currentQuizSession;
+            clearInterval(state.timerInterval);
+            document.getElementById('quiz-modal').classList.add('hidden');
+
+            // Render evaluation report modal
+            document.getElementById('score-modal-heading').innerText = session.score === session.pool.length ? "Academic Masterclass!" : "Practice Session Concluded";
+            document.getElementById('score-modal-subtext').innerText = `${session.category.toUpperCase()} Zone • ${session.topic}`;
+            document.getElementById('score-stat-grade').innerText = `${session.score} / ${session.pool.length}`;
+            document.getElementById('score-stat-xp').innerText = `+${session.accumulatedXP} XP`;
+
+            const accuracy = Math.round((session.score / session.pool.length) * 100);
+            document.getElementById('score-stat-accuracy').innerText = `${accuracy}%`;
+
+            // If accuracy is perfect 100%, show certificate reward option
+            const certStatus = document.getElementById('certificate-status-box');
+            if (session.score === session.pool.length) {
+                certStatus.classList.remove('hidden');
+            } else {
+                certStatus.classList.add('hidden');
+            }
+
+            // Answers evaluation log populating
+            const logsBox = document.getElementById('score-review-container');
+            logsBox.innerHTML = '';
+            session.answersSummary.forEach(ans => {
+                const row = document.createElement('div');
+                row.className = `p-2 rounded border ${ans.isCorrect ? 'bg-emerald-500/5 border-emerald-500/15' : 'bg-rose-500/5 border-rose-500/15'}`;
+                row.innerHTML = `
+                    <p class="font-bold text-slate-700 dark:text-slate-300">${ans.question}</p>
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 mt-1 font-semibold">
+                        <span>Your Pick: <b class="${ans.isCorrect ? 'text-emerald-500' : 'text-rose-500'}">${ans.userPick}</b></span>
+                        <span>Correct: <b class="text-emerald-500">${ans.correctVal}</b></span>
+                    </div>
+                `;
+                logsBox.appendChild(row);
+            });
+
+            // Update user state properties
+            state.user.xp += session.accumulatedXP;
+            state.user.cleared += 1;
+
+            const trackingObj = {
+                title: session.topic,
+                category: session.category,
+                score: `${session.score}/${session.pool.length}`,
+                xp: session.accumulatedXP,
+                date: "Today"
+            };
+            state.history.unshift(trackingObj);
+
+            localStorage.setItem('quizarena_user', JSON.stringify(state.user));
+            localStorage.setItem('quizarena_history', JSON.stringify(state.history));
+
+            updateGlobalHeaderMetrics();
+            document.getElementById('quiz-score-modal').classList.remove('hidden');
+        }
+
+        function restartActiveQuizSession() {
+            document.getElementById('quiz-score-modal').classList.add('hidden');
+            const session = state.currentQuizSession;
+            startSpecificQuiz(session.category, session.topic, session.difficulty);
+        }
+
+        function closeScoreModal() {
+            document.getElementById('quiz-score-modal').classList.add('hidden');
+            navigateTo('home');
+        }
+
+        function terminateQuizSession() {
+            clearInterval(state.timerInterval);
+            document.getElementById('quiz-modal').classList.add('hidden');
+            showToast("Terminated", "Practice test abandoned. XP not registered.", "danger");
+        }
+
+        // --- FEATURE: SPEECH SYNTHESIS VOICE READING SYSTEM ---
+        function playVoiceSynthesis() {
+            const session = state.currentQuizSession;
+            if (!session) return;
+            const currentQ = session.pool[session.currentIndex];
+
+            if (state.voicePaused) {
+                window.speechSynthesis.resume();
+                state.voicePaused = false;
+                return;
+            }
+
+            window.speechSynthesis.cancel(); // Reset active signals
+
+            // Format voice script output: Question + MCQ options
+            const script = `${currentQ.text}. Option A: ${currentQ.options[0]}. Option B: ${currentQ.options[1]}. Option C: ${currentQ.options[2]}. Option D: ${currentQ.options[3]}.`;
+            state.voiceSpeech = new SpeechSynthesisUtterance(script);
+            state.voiceSpeech.rate = 0.95;
+            state.voiceSpeech.volume = 1;
+
+            window.speechSynthesis.speak(state.voiceSpeech);
+        }
+
+        function pauseVoiceSynthesis() {
+            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                window.speechSynthesis.pause();
+                state.voicePaused = true;
+            }
+        }
+
+        function stopVoiceSynthesis() {
+            window.speechSynthesis.cancel();
+            state.voicePaused = false;
+        }
+
+        // --- FEATURE: DYNAMIC CERTIFICATE GENERATION ---
+        function unfoldDynamicCertificate(topic) {
+            document.getElementById('certificate-user-name').innerText = state.user.name;
+            document.getElementById('certificate-quiz-title').innerText = `${topic} Topic Test`;
+            document.getElementById('certificate-date').innerText = new Date().toLocaleDateString();
+
+            document.getElementById('certificate-viewer').classList.remove('hidden');
+        }
+
+        function launchCertificateViewer() {
+            const session = state.currentQuizSession;
+            if (!session) return;
+            unfoldDynamicCertificate(session.topic);
+        }
+
+        function closeCertificateViewer() {
+            document.getElementById('certificate-viewer').classList.add('hidden');
+        }
+
+        // --- REVISION NOTES CONTROLLERS ---
+        function openNoteModal() {
+            document.getElementById('note-title-input').value = '';
+            document.getElementById('note-body-input').value = '';
+            document.getElementById('note-modal').classList.remove('hidden');
+        }
+
+        function closeNoteModal() {
+            document.getElementById('note-modal').classList.add('hidden');
+        }
+
+        function saveRevisionNote() {
+            const t = document.getElementById('note-title-input').value.trim();
+            const b = document.getElementById('note-body-input').value.trim();
+
+            if (!t || !b) {
+                showToast("Note Blank", "Provide title and description for revision notes.", "danger");
+                return;
+            }
+
+            const noteObj = { id: Date.now(), title: t, body: b };
+            state.notes.unshift(noteObj);
+            localStorage.setItem('quizarena_notes', JSON.stringify(state.notes));
+
+            closeNoteModal();
+            renderExamsPage();
+            showToast("Revision Desk", "Custom fact note successfully integrated.");
+        }
+
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            localStorage.setItem('quizarena_notes', JSON.stringify(state.notes));
+            renderExamsPage();
+            showToast("Revision Desk", "Note removed.");
+        }
+
+        // --- MONETIZATION: PREMIUM SIMULATIONS ---
+        function showPremiumModal() {
+            document.getElementById('premium-membership-modal').classList.remove('hidden');
+        }
+
+        function closePremiumModal() {
+            document.getElementById('premium-membership-modal').classList.add('hidden');
+        }
+
+        function processMembershipMockPayment() {
+            state.user.isPremium = true;
+            localStorage.setItem('quizarena_user', JSON.stringify(state.user));
+
+            closePremiumModal();
+            updateGlobalHeaderMetrics();
+            renderAllSections();
+            showToast("Account VIP", "Upgrade completed! UPSC mock and VIP certificates unlocked.", "success");
+        }
+
+        // --- PROFESSIONAL ADMIN HUB CONTROLLERS ---
+        function renderAdminPage() {
+            // Dashboard Statistics calculators
+            document.getElementById('admin-total-questions').innerText = state.quizzes.length;
+            document.getElementById('admin-total-quizzes').innerText = [...new Set(state.quizzes.map(q => q.topic))].length;
+            document.getElementById('admin-total-attempts').innerText = state.history.length + 15; // Mock offset
+
+            // Populate Questions DB list
+            const dbList = document.getElementById('admin-questions-database-list');
+            dbList.innerHTML = '';
+
+            state.quizzes.forEach(q => {
+                const row = document.createElement('div');
+                row.className = "py-3 flex justify-between items-center text-xs";
+                row.innerHTML = `
+                    <div class="pr-2 space-y-0.5">
+                        <p class="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[250px]">${q.text}</p>
+                        <span class="text-[9px] bg-indigo-500/10 text-indigo-500 px-1.5 py-0.5 rounded uppercase">${q.category} | ${q.topic}</span>
+                    </div>
+                    <button onclick="adminDeleteQuestion(${q.id})" class="text-rose-500 hover:underline font-semibold flex-shrink-0">Delete</button>
+                `;
+                dbList.appendChild(row);
+            });
+        }
+
+        function adminDeleteQuestion(id) {
+            state.quizzes = state.quizzes.filter(q => q.id !== id);
+            localStorage.setItem('quizarena_quizzes', JSON.stringify(state.quizzes));
+            renderAdminPage();
+            showToast("Admin Hub", "Question deleted successfully from core databases.");
+        }
+
+        // Admin Forms handlers
+        document.getElementById('admin-add-question-form').onsubmit = (e) => {
+            e.preventDefault();
+
+            const cat = document.getElementById('adm-q-category').value;
+            const topic = document.getElementById('adm-q-topic').value.trim();
+            const diff = document.getElementById('adm-q-difficulty').value;
+            const text = document.getElementById('adm-q-text').value.trim();
+            const explanation = document.getElementById('adm-q-explanation').value.trim();
+
+            const optA = document.getElementById('adm-q-opta').value.trim();
+            const optB = document.getElementById('adm-q-optb').value.trim();
+            const optC = document.getElementById('adm-q-optc').value.trim();
+            const optD = document.getElementById('adm-q-optd').value.trim();
+
+            if (!topic || !text || !optA || !optB) {
+                showToast("Fields Blank", "Please provide key question facts, topics and options.", "danger");
+                return;
+            }
+
+            const newQObj = {
+                id: Date.now(),
+                category: cat,
+                topic: topic,
+                difficulty: diff,
+                text: text,
+                options: [optA, optB, optC, optD],
+                answer: optA, // Choice A is default correct fact
+                explanation: explanation || "Answer verified by standard academic syllabus rules.",
+                time: 30
+            };
+
+            state.quizzes.push(newQObj);
+            localStorage.setItem('quizarena_quizzes', JSON.stringify(state.quizzes));
+            document.getElementById('admin-add-question-form').reset();
+
+            renderAdminPage();
+            showToast("Admin Hub", "Custom test question loaded successfully.");
+        };
+
+        // Inject PDF Resource
+        document.getElementById('admin-pdf-form').onsubmit = (e) => {
+            e.preventDefault();
+            const title = document.getElementById('adm-pdf-title').value.trim();
+            const url = document.getElementById('adm-pdf-url').value.trim();
+
+            if (!title) return;
+            const newPdf = { title: title, url: url || "#" };
+            state.pdfs.unshift(newPdf);
+            localStorage.setItem('quizarena_pdfs', JSON.stringify(state.pdfs));
+
+            document.getElementById('admin-pdf-form').reset();
+            renderExamsPage();
+            showToast("Admin Hub", "PDF document compiled and published.");
+        };
+
+        // Inject Current News Brief
+        document.getElementById('admin-news-form').onsubmit = (e) => {
+            e.preventDefault();
+            const title = document.getElementById('adm-news-title').value.trim();
+            const desc = document.getElementById('adm-news-desc').value.trim();
+
+            if (!title || !desc) return;
+            const newNews = { id: Date.now(), title: title, desc: desc, tag: "General", bookmarked: false };
+            state.currentAffairs.unshift(newNews);
+            localStorage.setItem('quizarena_news', JSON.stringify(state.currentAffairs));
+
+            document.getElementById('admin-news-form').reset();
+            renderAffairsPage();
+            showToast("Admin Hub", "News brief pushed to student feeds.");
+        };
+
+        // Export Data Module
+        function exportDataReport() {
+            const compiled = {
+                user: state.user,
+                quizzes: state.quizzes,
+                history: state.history
+            };
+            const rawText = JSON.stringify(compiled, null, 2);
+            const blob = new Blob([rawText], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = `QuizArena_Report_2026.json`;
+            anchor.click();
+            showToast("Data Export", "Curriculum metrics exported successfully as JSON document.");
+        }
+
+        // --- PWA OFFLINE COMPATIBILITY CHECKS ---
+        function checkPWAOfflineMode() {
+            if (!navigator.onLine) {
+                document.getElementById('offline-bar').classList.remove('hidden');
+                showToast("Offline Mode", "Running on local offline caches data.", "danger");
+            }
+            window.addEventListener('online', () => {
+                document.getElementById('offline-bar').classList.add('hidden');
+                showToast("Connected", "Curriculum synchronizations restored.", "success");
+            });
+            window.addEventListener('offline', () => {
+                document.getElementById('offline-bar').classList.remove('hidden');
+                showToast("Offline Mode", "Syllabus tracking using offline local storage.", "danger");
+            });
+        }
+
+        // GLOBAL RESET CONTROLLER
+        function handleLogout() {
+            const ans = confirm("Confirm clear historical scores, testing logs, and custom revision desk data?");
+            if (ans) {
+                localStorage.clear();
+                showToast("Purging Storage", "Purging cache, rebooting learning engines...", "danger");
+                setTimeout(() => { window.location.reload(); }, 1200);
+            }
+        }
+
+        function setupDynamicVisuals() {
+            renderPersonalizedRecommendations();
+        }
+    </script>
+</body>
+</html>
